@@ -40,9 +40,7 @@ export class AuthService {
       throw new AppError(422, 'Password must be a non-empty string');
     }
     
-    const phoneNumber = createData.phoneNumber === undefined
-      ? undefined
-      : normalizePhoneNumber(createData.phoneNumber);
+    const phoneNumber = createData.phoneNumber === undefined ? undefined : normalizePhoneNumber(createData.phoneNumber);
 
     if (createData.email !== undefined) {
       const checkEmail = await this.userService.getUserByEmail(createData.email)
