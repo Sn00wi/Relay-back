@@ -11,12 +11,14 @@ export type CreateUserData = {
 };
 
 export type UpdateUserData = Partial<Pick<User, 'nickName' | 'email' | 'avatarKey' | 'phoneNumber'>>;
+export type PhoneUserData = Pick<User, 'id' | 'phoneNumber' | 'userName' | 'nickName' | 'avatarKey'>[];
 
 export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
   findByUserName(userName: string): Promise<User | null>;
   findById(id: string): Promise<User | null>;
   findByUserNickName(nickName: string): Promise<User[]>
+  findByPhoneNumbers(numbers: string[], currentUserId: string): Promise<PhoneUserData>
   // Частичное обновление разрешенных данных профиля пользователя
   update(id: string, data: UpdateUserData): Promise<User>
   create(data: CreateUserData): Promise<User>
@@ -45,6 +47,13 @@ export class PrismaUserRepository implements UserRepository{
     return this.prisma.user.findMany({where: {nickName}})
   }
 
+  async findByPhoneNumbers(numbers: string[], currentUserId: string): Promise<PhoneUserData> {
+    return this.prisma.user.findMany({
+      select: { id: true, phoneNumber: true, nickName: true, userName: true, avatarKey: true, },
+      where: { phoneNumber: { in: numbers }, id: { not: currentUserId } }
+    })
+  }
+  
   async create(data: CreateUserData): Promise<User> {
     try {
        return await this.prisma.user.create({ data });
