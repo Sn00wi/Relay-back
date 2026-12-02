@@ -8,14 +8,15 @@ export class AuthService {
   constructor(private readonly userService: UserService, private readonly passwordHasher: PasswordHasher, private readonly sessionService: SessionService) { }
 
   async login(login: string, password: string) {
-    const isEmail = login.includes('@');
+    const trimmedLogin = login.trim();
+    const isEmail = trimmedLogin.includes('@');
 
     let user;
     
     if (isEmail) {
-        user = await this.userService.getUserByEmail(login);
+        user = await this.userService.getUserByEmail(trimmedLogin.toLowerCase());
     } else {
-        user = await this.userService.getUserByUserName(login);
+        user = await this.userService.getUserByUserName(trimmedLogin);
     }
     
     if (!user) { throw new AppError(401, `Incorrect email or password`) }
@@ -25,7 +26,7 @@ export class AuthService {
 
     const { token } = await this.sessionService.createSession(user.id)
     
-    return {token, user: {id: user.id , email: user.email, nickName: user.nickName, userName: user.userName}}
+    return {token, user: {id: user.id , email: user.email, nickName: user.nickName, userName: user.userName, avatarKey: user.avatarKey}}
   }
 
   async registration(createData: { email?: string, phoneNumber?: string, password: string, nickName: string, userName: string }): Promise<void> {
